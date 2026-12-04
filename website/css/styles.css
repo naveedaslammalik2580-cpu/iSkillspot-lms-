@@ -80,7 +80,7 @@ header{min-height:auto;display:flex;align-items:center;position:relative;
 /* Hero — full screen: out of the centered wrap, full width and full viewport height */
 .wrap.hero{max-width:100%;padding-left:5vw;padding-right:5vw;min-height:100vh;align-content:center}
 .wrap.nav-wide{max-width:100%;padding-left:5vw;padding-right:5vw}
-@media (min-width:901px){.hero-content{padding-top:36px}.hero-split .hero-sub{font-size:1.15rem}}
+@media (min-width:901px){.hero-split{align-items:end}.hero-content{padding-top:36px}.hero-split .hero-sub{font-size:1.15rem}}
 
 /* ---------- Sections ---------- */
 section{padding:64px 0}
