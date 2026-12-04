@@ -27,6 +27,13 @@ nav{position:fixed;top:0;left:0;right:0;z-index:50;background:rgba(10,13,48,.85)
 .btn-ghost{border:1.5px solid var(--gold-soft);color:var(--gold);padding:11px 26px;font-size:.95rem}
 .btn-ghost:hover{background:var(--gold-dim)}
 .menu-btn{display:none;background:none;border:none;color:var(--ink);font-size:1.6rem;cursor:pointer}
+.announcement-rail{position:fixed;top:68px;left:0;right:0;z-index:49;height:58px;overflow:hidden;
+  display:flex;align-items:center;background:rgba(10,13,48,.94);border-bottom:1px solid rgba(255,255,255,.07)}
+.announcement-track{display:flex;width:max-content;animation:announcement-scroll 30s linear infinite}
+.announcement-rail:hover .announcement-track{animation-play-state:paused}
+.announcement-message{flex:none;margin:4px 16px;padding:7px 28px;border-radius:999px;background:var(--gold);
+  color:var(--navy-deep);font-family:var(--display);font-size:.82rem;font-weight:700;letter-spacing:.14em;white-space:nowrap}
+@keyframes announcement-scroll{to{transform:translateX(-50%)}}
 
 /* ---------- Hero ---------- */
 header{min-height:auto;display:flex;align-items:center;position:relative;
@@ -48,10 +55,10 @@ header{min-height:auto;display:flex;align-items:center;position:relative;
 /* Hero — split layout: content left, photo right */
 .hero-split{display:grid;grid-template-columns:.96fr 1.04fr;gap:44px;align-items:start;text-align:left}
 .hero-media{position:relative}
-.hero-photo-frame{position:relative}
+.hero-photo-frame{position:relative;aspect-ratio:2.43 / 1}
 .hero-photo-frame::before{content:"";position:absolute;inset:0;transform:translate(18px,-18px);
   border:1.5px solid rgba(255,191,59,.35);border-radius:20px}
-.hero-media .hero-photo{position:relative;z-index:1;width:100%}
+.hero-media .hero-photo{position:absolute;inset:0;z-index:1;width:100%;height:100%;display:block;object-fit:cover;object-position:center}
 .hero-media-badges{margin-top:22px;text-align:center;position:relative;z-index:1}
 .hero-media-badges .hero-badge{margin-bottom:0}
 .hero-media-badges div+div{margin-top:10px}
@@ -61,6 +68,7 @@ header{min-height:auto;display:flex;align-items:center;position:relative;
 .hero-split .hero-ctas{justify-content:flex-start}
 .hero-split .hero-media{margin-top:10px}
 .hero-split .hero-photo{margin-top:0;box-shadow:0 30px 80px rgba(0,0,0,.5),0 0 90px rgba(255,191,59,.10);filter:brightness(1.09) contrast(1.05)}
+.home-header .wrap.hero{padding-top:146px}
 @media (max-width:900px){
   .hero-split{grid-template-columns:1fr;text-align:center;gap:38px}
   .hero-split .hero-sub{margin:26px auto 8px}
@@ -139,6 +147,10 @@ footer img{height:56px;opacity:.9;margin-bottom:12px}
 @media (prefers-reduced-motion: reduce){
   .reveal{opacity:1;transform:none;transition:none}
   .skill-word::after{animation:none;transform:scaleX(1)}
+  .announcement-rail{height:78px}
+  .announcement-track{width:100%;flex-direction:column;align-items:center;animation:none}
+  .announcement-message{margin:2px 0}
+  .announcement-message[aria-hidden="true"]{display:none}
   html{scroll-behavior:auto}
 }
 
@@ -153,6 +165,7 @@ footer img{height:56px;opacity:.9;margin-bottom:12px}
     flex-direction:column;padding:20px;border-bottom:1px solid rgba(255,255,255,.1)}
   .nav-links.open{display:flex}
   .menu-btn{display:block}
+  .announcement-message{font-size:.72rem;letter-spacing:.06em;padding:7px 14px}
   .course-grid,.why-grid,.course-details-grid{grid-template-columns:1fr}
   section{padding:48px 0}
 }
