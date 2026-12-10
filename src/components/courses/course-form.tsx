@@ -23,6 +23,7 @@ export function CourseForm({
     outcome: string | null;
     audience: string | null;
     sortOrder: number;
+    defaultFee: number | null;
     level: string;
     status: string;
   };
@@ -36,6 +37,7 @@ export function CourseForm({
     setPending(true);
     setError(null);
     const fd = new FormData(e.currentTarget);
+    const rawFee = String(fd.get("defaultFee") || "").trim();
     const payload = {
       code: String(fd.get("code") || "").toUpperCase(),
       name: String(fd.get("name") || ""),
@@ -46,6 +48,7 @@ export function CourseForm({
       outcome: String(fd.get("outcome") || "") || undefined,
       audience: String(fd.get("audience") || "") || undefined,
       sortOrder: Number(fd.get("sortOrder") || 0),
+      defaultFee: rawFee === "" ? null : Number(rawFee),
       level: fd.get("level") as "BEGINNER" | "INTERMEDIATE" | "ADVANCED",
       status: fd.get("status") as "DRAFT" | "PUBLISHED" | "ARCHIVED",
     };
@@ -92,6 +95,18 @@ export function CourseForm({
               maxLength={100}
               defaultValue={course?.duration ?? ""}
               placeholder="12 weeks"
+            />
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="defaultFee">Course fee</Label>
+            <Input
+              id="defaultFee"
+              name="defaultFee"
+              type="number"
+              min={1}
+              step="1"
+              defaultValue={course?.defaultFee ?? ""}
+              placeholder="15000"
             />
           </div>
           <div className="space-y-2">

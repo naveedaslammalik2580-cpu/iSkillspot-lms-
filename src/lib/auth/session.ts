@@ -41,7 +41,7 @@ export async function createSession(
  * sessionVersion — password change — builds its new session from the update
  * result, never from a getSession() re-read).
  */
-export const getSession = cache(async (): Promise<SessionPayload | null> => {
+export const getSessionRecord = cache(async () => {
   const store = await cookies();
   const token = store.get(COOKIE_NAME)?.value;
   if (!token) return null;
@@ -51,13 +51,21 @@ export const getSession = cache(async (): Promise<SessionPayload | null> => {
   const user = await db.user.findUnique({ where: { id: claims.userId }, select: {
     id: true, username: true, role: true, status: true, sessionVersion: true,
     mustChangePassword: true, passwordExpiresAt: true, admissionRequired: true,
-    student: { select: { status: true } },
+    student: true,
   } });
   if (!user || user.status !== "ACTIVE" || user.role !== claims.role || user.sessionVersion !== claims.sessionVersion ||
       (user.role === "STUDENT" && (!user.student || ["SUSPENDED", "DROPPED"].includes(user.student.status))) ||
       (user.mustChangePassword && user.passwordExpiresAt && user.passwordExpiresAt.getTime() <= Date.now())) return null;
-  return { userId: user.id, username: user.username, role: user.role,
-    mustChangePassword: user.mustChangePassword, sessionVersion: user.sessionVersion, admissionRequired: user.admissionRequired };
+  const session: SessionPayload = {
+    userId: user.id, username: user.username, role: user.role,
+    mustChangePassword: user.mustChangePassword, sessionVersion: user.sessionVersion, admissionRequired: user.admissionRequired,
+  };
+  return { session, student: user.student };
+});
+
+export const getSession = cache(async (): Promise<SessionPayload | null> => {
+  const record = await getSessionRecord();
+  return record?.session ?? null;
 });
 
 export async function destroySession(): Promise<void> {

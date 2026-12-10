@@ -2,10 +2,11 @@
 
 import { z } from "zod";
 import { Prisma } from "@prisma/client";
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { db } from "@/lib/db";
 import { requirePermission } from "@/lib/auth/guards";
 import { logAction } from "@/lib/audit";
+import { validMoney } from "@/lib/admission-policy";
 
 // Schema note (see Section 0): Course has no admin-entered "code" (only a
 // unique "slug"), no "name" (only "title"), no numeric duration (only a
@@ -26,6 +27,7 @@ const createCourseSchema = z.object({
   outcome: z.string().max(2000).optional(),
   audience: z.string().max(2000).optional(),
   sortOrder: z.number().int().min(0).max(9999).optional(),
+  defaultFee: z.number().refine(validMoney, "Course fee must be a valid positive amount").nullable().optional(),
   level: z.enum(["BEGINNER", "INTERMEDIATE", "ADVANCED"]).optional(),
   status: z.enum(["DRAFT", "PUBLISHED", "ARCHIVED"]),
 });
@@ -55,6 +57,7 @@ export async function createCourse(
         outcome: d.outcome || null,
         audience: d.audience || null,
         sortOrder: d.sortOrder ?? 0,
+        defaultFee: d.defaultFee ?? null,
         level: d.level ?? "BEGINNER",
         status: d.status,
       },
@@ -69,6 +72,9 @@ export async function createCourse(
     });
 
     revalidatePath("/admin/courses");
+    revalidatePath("/admin/settings");
+    revalidatePath("/admission");
+    revalidateTag("website-courses");
     return { ok: true, courseId: course.id };
   } catch (e) {
     if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2002") {
@@ -89,6 +95,7 @@ const updateCourseSchema = z.object({
   outcome: z.string().max(2000).optional(),
   audience: z.string().max(2000).optional(),
   sortOrder: z.number().int().min(0).max(9999).optional(),
+  defaultFee: z.number().refine(validMoney, "Course fee must be a valid positive amount").nullable().optional(),
   level: z.enum(["BEGINNER", "INTERMEDIATE", "ADVANCED"]),
   status: z.enum(["DRAFT", "PUBLISHED", "ARCHIVED"]),
 });
@@ -114,6 +121,7 @@ export async function updateCourse(
   const nextOutcome = d.outcome || null;
   const nextAudience = d.audience || null;
   const nextSortOrder = d.sortOrder ?? 0;
+  const nextDefaultFee = d.defaultFee ?? null;
 
   const changes: Record<string, { old: unknown; new: unknown }> = {};
   if (existing.title !== d.name) changes.name = { old: existing.title, new: d.name };
@@ -128,6 +136,8 @@ export async function updateCourse(
   if (existing.audience !== nextAudience) changes.audience = { old: existing.audience, new: nextAudience };
   if (existing.sortOrder !== nextSortOrder)
     changes.sortOrder = { old: existing.sortOrder, new: nextSortOrder };
+  if (existing.defaultFee !== nextDefaultFee)
+    changes.defaultFee = { old: existing.defaultFee, new: nextDefaultFee };
   if (existing.level !== d.level) changes.level = { old: existing.level, new: d.level };
   if (existing.status !== d.status) changes.status = { old: existing.status, new: d.status };
 
@@ -144,6 +154,7 @@ export async function updateCourse(
         outcome: nextOutcome,
         audience: nextAudience,
         sortOrder: nextSortOrder,
+        defaultFee: nextDefaultFee,
         level: d.level,
         status: d.status,
       },
@@ -167,6 +178,9 @@ export async function updateCourse(
 
   revalidatePath("/admin/courses");
   revalidatePath(`/admin/courses/${d.id}`);
+  revalidatePath("/admin/settings");
+  revalidatePath("/admission");
+  revalidateTag("website-courses");
   return { ok: true, courseId: d.id };
 }
 
@@ -208,5 +222,6 @@ export async function deleteCourse(
   });
 
   revalidatePath("/admin/courses");
+  revalidateTag("website-courses");
   return { ok: true };
 }

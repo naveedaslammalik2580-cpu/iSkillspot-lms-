@@ -1,3 +1,4 @@
+import { unstable_cache } from "next/cache";
 import { db } from "@/lib/db";
 
 /**
@@ -44,21 +45,29 @@ export function toCatalogCourse(row: CourseRow): WebsiteCatalogCourse {
   };
 }
 
+const loadCachedWebsiteCatalog = unstable_cache(
+  async (): Promise<{ courses: WebsiteCatalogCourse[] }> => {
+    const rows = await db.course.findMany({
+      where: { status: "PUBLISHED" },
+      orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }],
+      select: {
+        slug: true,
+        title: true,
+        tagline: true,
+        duration: true,
+        mastery: true,
+        outcome: true,
+        audience: true,
+      },
+    });
+    return { courses: rows.map(toCatalogCourse) };
+  },
+  ["website-course-catalog"],
+  { revalidate: 60, tags: ["website-courses"] }
+);
+
 export async function websiteCourseCatalog(): Promise<{
   courses: WebsiteCatalogCourse[];
 }> {
-  const rows = await db.course.findMany({
-    where: { status: "PUBLISHED" },
-    orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }],
-    select: {
-      slug: true,
-      title: true,
-      tagline: true,
-      duration: true,
-      mastery: true,
-      outcome: true,
-      audience: true,
-    },
-  });
-  return { courses: rows.map(toCatalogCourse) };
+  return loadCachedWebsiteCatalog();
 }

@@ -155,7 +155,7 @@ export async function setQuizStatus(id: string, status: "DRAFT" | "PUBLISHED"): 
     const [course, enrollments] = await Promise.all([
       db.course.findUnique({ where: { id: quiz.courseId }, select: { title: true } }),
       db.enrollment.findMany({
-        where: { courseId: quiz.courseId, status: "ACTIVE" },
+        where: { courseId: quiz.courseId, accessSuspended: false, status: "ACTIVE" },
         select: { student: { select: { userId: true } } },
       }),
     ]);
@@ -403,7 +403,7 @@ export async function startQuizAttempt(quizId: string): Promise<StartAttemptResu
   }
 
   const enrollment = await db.enrollment.findFirst({
-    where: { studentId: student.id, courseId: quiz.courseId, status: "ACTIVE" },
+    where: { studentId: student.id, courseId: quiz.courseId, accessSuspended: false, status: "ACTIVE" },
     select: { id: true },
   });
   if (!enrollment) return { ok: false, error: "You are not enrolled in this course." };
@@ -453,7 +453,7 @@ export async function submitQuizAttempt(input: z.infer<typeof submitSchema>): Pr
   }
 
   const enrollment = await db.enrollment.findFirst({
-    where: { studentId: student.id, courseId: quiz.courseId, status: "ACTIVE" },
+    where: { studentId: student.id, courseId: quiz.courseId, accessSuspended: false, status: "ACTIVE" },
     select: { id: true },
   });
   if (!enrollment) return { ok: false, error: "You are not enrolled in this course." };

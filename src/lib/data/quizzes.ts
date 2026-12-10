@@ -574,7 +574,7 @@ export type StudentQuizListItem = {
 
 export async function getQuizzesForStudent(studentId: string): Promise<StudentQuizListItem[]> {
   const enrollments = await db.enrollment.findMany({
-    where: { studentId, status: "ACTIVE" },
+    where: { studentId, accessSuspended: false, status: "ACTIVE" },
     select: { courseId: true },
   });
   const courseIds = [...new Set(enrollments.map((e) => e.courseId))];
@@ -703,7 +703,7 @@ export async function getQuizForStudentAttempt(
   if (!quiz || quiz.status !== "PUBLISHED") return null;
 
   const enrollment = await db.enrollment.findFirst({
-    where: { studentId, courseId: quiz.courseId, status: "ACTIVE" },
+    where: { studentId, courseId: quiz.courseId, accessSuspended: false, status: "ACTIVE" },
     select: { id: true },
   });
   if (!enrollment) return null;

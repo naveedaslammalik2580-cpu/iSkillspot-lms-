@@ -1,0 +1,18 @@
+.enroll-wrap{max-width:680px;margin:0 auto}
+.enroll-card{background:var(--navy-card);border:1px solid rgba(255,255,255,.08);border-radius:18px;padding:32px 28px}
+.enroll-card label{display:block;font-family:var(--display);font-weight:600;font-size:.9rem;color:var(--ink);margin:18px 0 6px}
+.enroll-card label:first-of-type{margin-top:0}
+.enroll-card input,.enroll-card select{width:100%;box-sizing:border-box;background:var(--navy);border:1px solid rgba(255,255,255,.16);border-radius:10px;color:var(--ink);font-family:var(--body);font-size:1rem;padding:12px 14px}
+.enroll-card input:focus,.enroll-card select:focus{outline:2px solid var(--gold);outline-offset:1px;border-color:transparent}
+.enroll-hint{color:var(--muted);font-size:.85rem;margin-top:6px}
+.enroll-fee{color:var(--gold);font-family:var(--display);font-weight:600;margin-top:10px;min-height:1.4em}
+.enroll-error{display:none;background:rgba(255,90,90,.12);border:1px solid rgba(255,90,90,.45);color:#ffb4b4;border-radius:10px;padding:12px 14px;margin-top:18px;font-size:.95rem}
+.enroll-submit{margin-top:24px;width:100%;text-align:center;border:none;font-size:1rem}
+.enroll-submit:disabled{opacity:.55;cursor:wait;transform:none;box-shadow:none}
+.pay-method{background:var(--navy);border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:14px 16px;margin-top:12px}
+.pay-method h3{color:var(--gold);font-size:1rem;margin-bottom:4px}
+.pay-method p{color:var(--soft);white-space:pre-wrap;word-break:break-word;font-size:.95rem}
+.pay-line{color:var(--soft);margin-top:8px}
+.pay-line strong{color:var(--ink)}
+.enroll-note{color:var(--muted);font-size:.9rem;margin-top:16px;line-height:1.6}
+.wa-btn{display:block;text-align:center;margin-top:20px}

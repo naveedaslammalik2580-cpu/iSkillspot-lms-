@@ -66,18 +66,18 @@ async function freePort() {
       if (!['20261113120000_auth_account_lifecycle','20261114084833_password_reset_tokens','20261114120000_student_admissions','20261114180000_unify_auth_recovery'].includes(entry)) fs.cpSync(path.join(root,'prisma/migrations',entry),path.join(manualPrisma,'migrations',entry),{recursive:true});
     }
     await run(process.execPath,['node_modules/prisma/build/index.js','migrate','deploy','--schema',path.join(manualPrisma,'schema.prisma')],manualEnv,true);
-    const verifyLegacyData = await require('../tests/manual-migration.fixture.cjs').prepare(manualUrl.href);
-    for (const file of ['docs/sql/01-auth-preflight.sql','prisma/migrations/20261113120000_auth_account_lifecycle/migration.sql','docs/sql/03-auth-postflight.sql','docs/sql/04-auth-reconcile-history.sql','docs/sql/04-auth-reconcile-history.sql']) {
+    const verifyLegacyData = await require('../tests/fixtures/manual-migration.fixture.cjs').prepare(manualUrl.href);
+    for (const file of ['prisma/sql/01-auth-preflight.sql','prisma/migrations/20261113120000_auth_account_lifecycle/migration.sql','prisma/sql/03-auth-postflight.sql','prisma/sql/04-auth-reconcile-history.sql','prisma/sql/04-auth-reconcile-history.sql']) {
       await run(path.join(bin,'psql.exe'),['-X','-v','ON_ERROR_STOP=1','-f',path.join(root,file)],manualEnv);
     }
-    for (const file of ['docs/sql/05-password-reset-preflight.sql','prisma/migrations/20261114084833_password_reset_tokens/migration.sql','docs/sql/06-password-reset-postflight.sql','docs/sql/07-password-reset-reconcile-history.sql','docs/sql/07-password-reset-reconcile-history.sql']) {
+    for (const file of ['prisma/sql/05-password-reset-preflight.sql','prisma/migrations/20261114084833_password_reset_tokens/migration.sql','prisma/sql/06-password-reset-postflight.sql','prisma/sql/07-password-reset-reconcile-history.sql','prisma/sql/07-password-reset-reconcile-history.sql']) {
       await run(path.join(bin,'psql.exe'),['-X','-v','ON_ERROR_STOP=1','-f',path.join(root,file)],manualEnv);
     }
-    for (const file of ['docs/sql/08-admissions-preflight.sql','prisma/migrations/20261114120000_student_admissions/migration.sql','docs/sql/09-admissions-postflight.sql','docs/sql/10-admissions-reconcile-history.sql','docs/sql/10-admissions-reconcile-history.sql']) {
+    for (const file of ['prisma/sql/08-admissions-preflight.sql','prisma/migrations/20261114120000_student_admissions/migration.sql','prisma/sql/09-admissions-postflight.sql','prisma/sql/10-admissions-reconcile-history.sql','prisma/sql/10-admissions-reconcile-history.sql']) {
       await run(path.join(bin,'psql.exe'),['-X','-v','ON_ERROR_STOP=1','-f',path.join(root,file)],manualEnv);
     }
-    await require('../tests/reconciliation-migration.fixture.cjs').prepare(manualUrl.href);
-    for (const file of ['docs/sql/11-consolidated-preflight.sql','prisma/migrations/20261114180000_unify_auth_recovery/migration.sql','docs/sql/12-consolidated-postflight.sql','docs/sql/13-unified-auth-reconcile-history.sql','docs/sql/13-unified-auth-reconcile-history.sql']) {
+    await require('../tests/fixtures/reconciliation-migration.fixture.cjs').prepare(manualUrl.href);
+    for (const file of ['prisma/sql/11-consolidated-preflight.sql','prisma/migrations/20261114180000_unify_auth_recovery/migration.sql','prisma/sql/12-consolidated-postflight.sql','prisma/sql/13-unified-auth-reconcile-history.sql','prisma/sql/13-unified-auth-reconcile-history.sql']) {
       await run(path.join(bin,'psql.exe'),['-X','-v','ON_ERROR_STOP=1','-f',path.join(root,file)],manualEnv);
     }
     await verifyLegacyData();
@@ -101,10 +101,10 @@ async function freePort() {
       if(!['20261114084833_password_reset_tokens','20261114180000_unify_auth_recovery'].includes(entry)) fs.cpSync(path.join(root,'prisma/migrations',entry),path.join(upgradePrisma,'migrations',entry),{recursive:true});
     }
     await run(process.execPath,['node_modules/prisma/build/index.js','migrate','deploy','--schema',path.join(upgradePrisma,'schema.prisma')],upgradeEnv,true);
-    const verifyUpgrade = await require('../tests/admission-upgrade.fixture.cjs').prepare(upgradeUrl.href);
+    const verifyUpgrade = await require('../tests/fixtures/admission-upgrade.fixture.cjs').prepare(upgradeUrl.href);
     await run(process.execPath,['node_modules/prisma/build/index.js','migrate','deploy'],upgradeEnv,true);
     await verifyUpgrade();
-    await run(path.join(bin,'psql.exe'),['-X','-v','ON_ERROR_STOP=1','-f',path.join(root,'docs/sql/12-consolidated-postflight.sql')],upgradeEnv);
+    await run(path.join(bin,'psql.exe'),['-X','-v','ON_ERROR_STOP=1','-f',path.join(root,'prisma/sql/12-consolidated-postflight.sql')],upgradeEnv);
     console.log('PASS: existing PR #6 accounts, approvals, pending applications, fee/payment balances, suspended access, outbox, tokens and academic records are byte-for-byte unchanged.');
     await run(process.execPath, ['node_modules/prisma/build/index.js','validate'], env, true);
     if (process.argv.includes('--migrations-only')) {
@@ -114,11 +114,11 @@ async function freePort() {
     console.log('Building application against the isolated database...');
     const npmCli = process.env.npm_execpath || path.join(path.dirname(process.execPath),'node_modules/npm/bin/npm-cli.js');
     await run(process.execPath, [npmCli,'run','build'], {...env,NODE_ENV:'production'},true);
-    await run(process.execPath, ['--test','tests/auth.test.cjs'], env,true);
+    await run(process.execPath, ['--test','tests/unit/auth.test.cjs'], env,true);
     console.log('Running real Prisma account lifecycle and local browser integration tests...');
-    await run(process.execPath, ['tests/auth.integration.cjs'], {...env,NODE_ENV:'production'},true);
-    await run(process.execPath, ['node_modules/tsx/dist/cli.mjs','--test','--test-concurrency=1','tests/learning.test.ts','tests/notifications.test.ts','tests/regression.test.ts','tests/upload-validation.test.ts','tests/password-reset.test.ts','tests/email.test.ts'],env,true);
-    await run(process.execPath, ['tests/admissions.integration.cjs'], {...env,NODE_ENV:'production'},true);
+    await run(process.execPath, ['tests/integration/auth.integration.cjs'], {...env,NODE_ENV:'production'},true);
+    await run(process.execPath, ['node_modules/tsx/dist/cli.mjs','--test','--test-concurrency=1','tests/unit/learning.test.ts','tests/unit/notifications.test.ts','tests/unit/regression.test.ts','tests/unit/upload-validation.test.ts','tests/unit/password-reset.test.ts','tests/unit/email.test.ts'],env,true);
+    await run(process.execPath, ['tests/integration/admissions.integration.cjs'], {...env,NODE_ENV:'production'},true);
     const inspect = await run(process.execPath,['node_modules/tsx/dist/cli.mjs','scripts/bootstrap-super-admin.ts','--inspect'],env);
     if (!/superAdminExists:\s*true/.test(inspect)) throw new Error('Bootstrap CLI inspection failed');
     const refused = await run(process.execPath,['node_modules/tsx/dist/cli.mjs','scripts/bootstrap-super-admin.ts','--create','--confirm-project',database],env);

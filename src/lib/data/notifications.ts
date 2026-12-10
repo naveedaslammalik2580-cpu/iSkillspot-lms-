@@ -73,7 +73,16 @@ export async function getRecentNotifications(userId: string, limit = 8): Promise
 
 /** Bell payload in one round trip: unread count + recent list. */
 export async function getNotificationSummary(userId: string): Promise<{ unreadCount: number; recent: NotificationRow[] }> {
-  const [unreadCount, recent] = await Promise.all([getUnreadCount(userId), getRecentNotifications(userId, 8)]);
+  const visibility = await notificationVisibility(userId);
+  const [unreadCount, recent] = await Promise.all([
+    db.notification.count({ where: { userId, read: false, AND: visibility } }),
+    db.notification.findMany({
+      where: { userId, AND: visibility },
+      orderBy: { createdAt: "desc" },
+      take: 8,
+      select,
+    }),
+  ]);
   return { unreadCount, recent };
 }
 

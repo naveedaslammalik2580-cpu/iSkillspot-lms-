@@ -43,7 +43,7 @@ export default async function AdminCourseDetailPage({
       />
 
       <Card className="mb-6">
-        <CardContent className="grid gap-4 p-6 sm:grid-cols-3">
+        <CardContent className="grid gap-4 p-6 sm:grid-cols-4">
           <div>
             <p className="text-sm text-muted-foreground">Status</p>
             <p className="mt-1"><StatusBadge status={course.status} /></p>
@@ -56,8 +56,12 @@ export default async function AdminCourseDetailPage({
             <p className="text-sm text-muted-foreground">Duration</p>
             <p className="font-medium">{course.duration ?? "—"}</p>
           </div>
+          <div>
+            <p className="text-sm text-muted-foreground">Course fee</p>
+            <p className="font-medium">{course.defaultFee != null ? course.defaultFee.toLocaleString() : "—"}</p>
+          </div>
           {course.description && (
-            <div className="sm:col-span-3">
+            <div className="sm:col-span-4">
               <p className="text-sm text-muted-foreground">Description</p>
               <p className="mt-1 whitespace-pre-wrap text-sm">{course.description}</p>
             </div>

@@ -14,9 +14,14 @@ export default async function SettingsPage() {
   const courses = await db.course.findMany({ select: { id: true, title: true, defaultFee: true, admissionPayment: true, admissionsOpen: true }, orderBy: { title: "asc" } });
   return (
     <>
-      <PageHeader title="Settings" description="Institute configuration (Section 31)" />
-      <SettingsForm settings={settings} />
-      <AdmissionSettingsForm settings={admissions} courses={courses.map(c => ({ ...c, batches: [] }))} />
+      <PageHeader
+        title="Settings"
+        description="Manage institute details, academic rules, and online admissions"
+      />
+      <div className="max-w-4xl space-y-8">
+        <SettingsForm settings={settings} />
+        <AdmissionSettingsForm settings={admissions} courses={courses.map(c => ({ ...c, batches: [] }))} />
+      </div>
     </>
   );
 }

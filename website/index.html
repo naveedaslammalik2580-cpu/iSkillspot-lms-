@@ -15,14 +15,14 @@
 
 <nav>
   <div class="wrap nav-inner nav-wide">
-    <a href="index.html" class="nav-logo"><img src="assets/logo.png" alt="iSkillSpot"></a>
+    <a href="index.html" class="nav-logo"><img src="assets/brand/logo.png" alt="iSkillSpot"></a>
     <button class="menu-btn" aria-label="Open menu" onclick="document.querySelector('.nav-links').classList.toggle('open')">☰</button>
     <div class="nav-links">
       <a href="courses.html">Our Courses</a>
       <a href="#how">How it works</a>
       <a href="why-us.html">Why us</a>
       <a href="stories.html">Our Stories</a>
-      <a href="profile.html">Profile</a>
+      <a href="about.html">About</a>
       <a href="contact.html">Contact</a>
       <a href="enroll.html" class="btn btn-gold">Enroll now</a>
     </div>
@@ -31,9 +31,9 @@
 
 <div class="announcement-rail" role="region" aria-label="Registration announcement">
   <div class="announcement-track">
-    <span class="announcement-message">Registered From Government of Pakistan</span>
+    <span class="announcement-message">Registered with the Government of Pakistan</span>
     <span class="announcement-message">Admissions Open — Shujabad</span>
-    <span class="announcement-message" aria-hidden="true">Registered From Government of Pakistan</span>
+    <span class="announcement-message" aria-hidden="true">Registered with the Government of Pakistan</span>
     <span class="announcement-message" aria-hidden="true">Admissions Open — Shujabad</span>
   </div>
 </div>
@@ -50,7 +50,7 @@
       </div>
     </div>
     <div class="hero-media reveal">
-      <div class="hero-photo-frame"><img class="hero-photo" src="assets/team-banner.jpg" alt="The iSkillSpot teaching team"></div>
+      <div class="hero-photo-frame"><img class="hero-photo" src="assets/banners/team-banner.jpg" alt="The iSkillSpot teaching team"></div>
     </div>
   </div>
 </header>
@@ -143,60 +143,13 @@
 
 <footer>
   <div class="wrap">
-    <img src="assets/logo.png" alt="iSkillSpot">
+    <img src="assets/brand/logo.png" alt="iSkillSpot">
     <div>© 2026 iSkillSpot, Shujabad — Seekho • Kamao • Aagay Barho</div>
   </div>
 </footer>
 
 <script src="js/main.js"></script>
-
-<script>
-// Homepage course cards render from the same LMS catalog as the Courses
-// page (GET /api/courses). The static cards above stay as the fallback
-// when the LMS is unreachable or has no published courses.
-const LMS_BASE = "http://localhost:3000";
-function homeCard(c) {
-  const a = document.createElement("a");
-  a.className = "course reveal in";
-  a.href = "courses.html#" + c.slug;
-  const top = document.createElement("div");
-  top.className = "course-top";
-  const dot = document.createElement("span");
-  dot.className = "course-dot";
-  const h = document.createElement("h3");
-  h.textContent = c.name;
-  top.append(dot, h);
-  a.append(top);
-  if (c.tagline || c.duration) {
-    const sub = document.createElement("div");
-    sub.className = "course-sub";
-    sub.textContent = c.tagline ? c.tagline + " " : "";
-    if (c.tagline && c.duration) {
-      const b = document.createElement("span");
-      b.className = "bullet";
-      b.textContent = "\u2022";
-      sub.append(b, " " + c.duration);
-    } else if (c.duration) {
-      sub.textContent = c.duration;
-    }
-    a.append(sub);
-  }
-  return a;
-}
-(async () => {
-  try {
-    const res = await fetch(LMS_BASE + "/api/courses");
-    if (!res.ok) return;
-    const data = await res.json();
-    const courses = (data.courses || []).filter(c => c && c.slug && c.name);
-    if (!courses.length) return;
-    const grid = document.querySelector(".course-grid");
-    if (!grid) return;
-    grid.replaceChildren(...courses.map(homeCard));
-    const lead = document.querySelector("#courses .sec-lead");
-    if (lead) lead.textContent = courses.length + " career-focused courses. Every one is hands-on, project-based, and ends with a verified iSkillSpot certificate.";
-  } catch { /* static fallback stays */ }
-})();
-</script>
+<script src="js/config.js"></script>
+<script src="js/courses.js"></script>
 </body>
 </html>

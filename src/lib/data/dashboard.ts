@@ -60,66 +60,38 @@ export async function getStudentStatusBreakdown() {
 export async function getAtRiskStudents() {
   const progressThreshold = 40;
 
-  const students = await db.student.findMany({
-    where: {
-      status: "ACTIVE",
-    },
-    select: {
-      id: true,
-      studentId: true,
-      fullName: true,
+  const rows = await db.$queryRaw<
+    {
+      id: string;
+      studentId: string;
+      fullName: string;
+      course: string | null;
+      progress: number;
+    }[]
+  >`
+    SELECT
+      s.id,
+      s."studentId",
+      s."fullName",
+      MIN(c.title) AS course,
+      ROUND(AVG(e.progress))::int AS progress
+    FROM "Student" s
+    INNER JOIN "Enrollment" e ON e."studentId" = s.id
+    INNER JOIN "Course" c ON c.id = e."courseId"
+    WHERE s.status = 'ACTIVE'
+    GROUP BY s.id, s."studentId", s."fullName"
+    HAVING ROUND(AVG(e.progress)) < ${progressThreshold}
+    ORDER BY progress ASC, s."fullName" ASC
+  `;
 
-      enrollments: {
-        select: {
-          progress: true,
-          course: {
-            select: {
-              title: true,
-            },
-          },
-        },
-      },
-    },
-  });
-
-  const results = [];
-
-  for (const student of students) {
-    const averageProgress =
-      student.enrollments.length > 0
-        ? Math.round(
-            student.enrollments.reduce(
-              (sum, enrollment) => sum + enrollment.progress,
-              0
-            ) / student.enrollments.length
-          )
-        : 0;
-
-    const reasons: string[] = [];
-
-    if (
-      student.enrollments.length > 0 &&
-      averageProgress < progressThreshold
-    ) {
-      reasons.push(
-        `Progress ${averageProgress}%`
-      );
-    }
-
-    if (reasons.length > 0) {
-      results.push({
-        id: student.id,
-        studentId: student.studentId,
-        fullName: student.fullName,
-        course:
-          student.enrollments[0]?.course.title ?? "—",
-        progress: averageProgress,
-        reasons,
-      });
-    }
-  }
-
-  return results;
+  return rows.map((row) => ({
+    id: row.id,
+    studentId: row.studentId,
+    fullName: row.fullName,
+    course: row.course ?? "—",
+    progress: Number(row.progress),
+    reasons: [`Progress ${Number(row.progress)}%`],
+  }));
 }
 
 export async function getRecentActivity(limit = 8) {

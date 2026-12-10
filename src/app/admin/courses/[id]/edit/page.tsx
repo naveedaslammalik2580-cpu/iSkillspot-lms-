@@ -29,6 +29,7 @@ export default async function EditCoursePage({
           outcome: course.outcome,
           audience: course.audience,
           sortOrder: course.sortOrder,
+          defaultFee: course.defaultFee,
           level: course.level,
           status: course.status,
         }}

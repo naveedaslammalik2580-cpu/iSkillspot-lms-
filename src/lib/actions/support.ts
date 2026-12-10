@@ -4,6 +4,7 @@ import { z } from "zod";
 import { revalidatePath } from "next/cache";
 import { db } from "@/lib/db";
 import { requireStaff, requireStudentSelf } from "@/lib/auth/guards";
+import { rateLimited } from "@/lib/auth/throttle";
 import { logAction } from "@/lib/audit";
 import { notifyStudent, notifyUsers } from "@/lib/notifications";
 import { createTicketSchema, replySchema, statusAfterReply } from "@/lib/support";
@@ -27,7 +28,7 @@ export type SupportResult = { ok: true; ticketId?: string } | { ok: false; error
 
 async function adminUserIds(): Promise<string[]> {
   const rows = await db.user.findMany({
-    where: { role: { in: ["SUPER_ADMIN", "ADMIN"] } },
+    where: { role: { in: ["SUPER_ADMIN", "ADMIN"] }, status: "ACTIVE" },
     select: { id: true },
   });
   return rows.map((r) => r.id);
@@ -46,6 +47,9 @@ function revalidateTicketPaths(ticketId: string) {
 
 export async function createTicket(input: z.infer<typeof createTicketSchema>): Promise<SupportResult> {
   const { session, student } = await requireStudentSelf();
+  if (await rateLimited(`support:${session.userId}`)) {
+    return { ok: false, error: "Too many requests. Please wait a few minutes." };
+  }
   const parsed = createTicketSchema.safeParse(input);
   if (!parsed.success) {
     return { ok: false, error: parsed.error.issues[0]?.message ?? "Invalid ticket details." };
@@ -76,6 +80,13 @@ export async function createTicket(input: z.infer<typeof createTicketSchema>): P
     metadata: { category: d.category },
   });
 
+  await logAction({
+    userId: session.userId,
+    action: "Student replied to support ticket",
+    entity: "SupportTicket",
+    entityId: ticket.id,
+  });
+
   await notifyUsers(await adminUserIds(), {
     type: "SUPPORT",
     title: "New support ticket",
@@ -94,6 +105,9 @@ export async function createTicket(input: z.infer<typeof createTicketSchema>): P
 
 export async function studentReply(input: z.infer<typeof replySchema>): Promise<SupportResult> {
   const { session, student } = await requireStudentSelf();
+  if (await rateLimited(`support:${session.userId}`)) {
+    return { ok: false, error: "Too many requests. Please wait a few minutes." };
+  }
   const parsed = replySchema.safeParse(input);
   if (!parsed.success) {
     return { ok: false, error: parsed.error.issues[0]?.message ?? "Invalid message." };
@@ -115,6 +129,13 @@ export async function studentReply(input: z.infer<typeof replySchema>): Promise<
       data: { status: statusAfterReply(ticket.status, "STUDENT"), lastMessageAt: created.createdAt },
     });
     return created;
+  });
+
+  await logAction({
+    userId: session.userId,
+    action: "Student replied to support ticket",
+    entity: "SupportTicket",
+    entityId: ticket.id,
   });
 
   await notifyUsers(await adminUserIds(), {

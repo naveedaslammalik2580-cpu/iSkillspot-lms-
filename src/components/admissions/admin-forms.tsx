@@ -1,12 +1,16 @@
 "use client";
 import { useState } from "react";
+import Link from "next/link";
 import { ActionForm } from "./forms";
 import {
   reviewAdmissionAction,
   saveAdmissionSettingsAction,
 } from "@/lib/actions/admissions";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Plus, Trash2 } from "lucide-react";
 type Course = {
   id: string;
   title: string;
@@ -163,6 +167,16 @@ export function ReviewForm({
     </ActionForm>
   );
 }
+type PaymentMethodItem = { name: string; method: string; account: string };
+
+const PAYMENT_TYPES = [
+  { value: "BANK_TRANSFER", label: "Bank transfer" },
+  { value: "ONLINE", label: "Easypaisa / JazzCash / Online" },
+  { value: "CASH", label: "Cash at institute" },
+  { value: "CARD", label: "Card" },
+  { value: "OTHER", label: "Other" },
+];
+
 export function AdmissionSettingsForm({
   settings,
   courses,
@@ -171,95 +185,189 @@ export function AdmissionSettingsForm({
     open: boolean;
     whatsapp: string;
     instructions: string;
-    methods: { name: string; method: string; account: string }[];
+    methods: PaymentMethodItem[];
   };
   courses: Course[];
 }) {
+  const [methods, setMethods] = useState<PaymentMethodItem[]>(
+    settings.methods.length > 0
+      ? settings.methods
+      : [{ name: "", method: "BANK_TRANSFER", account: "" }]
+  );
+
+  function updateMethod(index: number, patch: Partial<PaymentMethodItem>) {
+    setMethods((prev) => prev.map((m, i) => (i === index ? { ...m, ...patch } : m)));
+  }
+
+  function addMethod() {
+    setMethods((prev) => [...prev, { name: "", method: "ONLINE", account: "" }]);
+  }
+
+  function removeMethod(index: number) {
+    setMethods((prev) => prev.filter((_, i) => i !== index));
+  }
+
+  const serializedMethods = JSON.stringify(
+    methods.filter((m) => m.name.trim() || m.account.trim())
+  );
+
   return (
-    <section className="mt-8 rounded-lg border bg-card p-5">
-      <h2 className="mb-5 text-xl font-semibold">Admission settings</h2>
-      <ActionForm
-        action={saveAdmissionSettingsAction}
-        label="Save admission settings"
-      >
-        <label className="flex gap-2 text-sm">
-          <input type="checkbox" name="open" defaultChecked={settings.open} />
-          Open public student admissions
-        </label>
-        <div className="space-y-2">
-          <Label htmlFor="whatsapp">
-            Official admin WhatsApp (with country code)
-          </Label>
-          <Input
-            id="whatsapp"
-            name="whatsapp"
-            defaultValue={settings.whatsapp}
-            required
-          />
-        </div>
-        <div className="space-y-2">
-          <Label htmlFor="instructions">Admission instructions</Label>
-          <textarea
-            id="instructions"
-            name="instructions"
-            defaultValue={settings.instructions}
-            rows={3}
-            maxLength={2000}
-            className="w-full rounded border bg-background p-3"
-          />
-        </div>
-        <div className="space-y-2">
-          <Label htmlFor="methods">
-            Official payment methods and account details (JSON)
-          </Label>
-          <textarea
-            id="methods"
-            name="methods"
-            required
-            rows={7}
-            defaultValue={JSON.stringify(settings.methods, null, 2)}
-            placeholder={
-              '[{"name":"Bank transfer","method":"BANK_TRANSFER","account":"Official account title and number"}]'
-            }
-            className="w-full rounded border bg-background p-3 font-mono text-xs"
-          />
-          <p className="text-xs text-muted-foreground">
-            Each entry needs name, method and account. Use ONLINE for Easypaisa
-            or JazzCash, BANK_TRANSFER for bank accounts.
-          </p>
-        </div>
-        <div className="space-y-4">
-          <h3 className="font-semibold">Courses accepting admissions</h3>
-          {courses.map((c) => (
-            <div
-              key={c.id}
-              className="grid gap-3 rounded border p-3 sm:grid-cols-2"
-            >
-              <label className="flex items-center gap-2 text-sm">
-                <input
-                  type="checkbox"
-                  name={`open:${c.id}`}
-                  defaultChecked={c.admissionsOpen}
-                />
-                {c.title} · Fee {c.defaultFee ?? "not set"}
-              </label>
+    <Card>
+      <CardHeader>
+        <CardTitle>Online Admissions &amp; Payment Setup</CardTitle>
+        <CardDescription>
+          Controls the website enrollment form (enroll.html) and student portal admissions.
+        </CardDescription>
+      </CardHeader>
+      <CardContent>
+        <ActionForm
+          action={saveAdmissionSettingsAction}
+          label="Save admission settings"
+        >
+          <label className="flex items-center gap-2 rounded-md border border-border bg-muted/30 p-3 text-sm font-medium">
+            <input type="checkbox" name="open" defaultChecked={settings.open} className="h-4 w-4" />
+            Open public student admissions
+          </label>
+
+          <div className="space-y-2">
+            <Label htmlFor="whatsapp">
+              Official admin WhatsApp (with country code) *
+            </Label>
+            <Input
+              id="whatsapp"
+              name="whatsapp"
+              placeholder="+92 300 1234567"
+              defaultValue={settings.whatsapp}
+              required
+            />
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="instructions">Admission instructions</Label>
+            <textarea
+              id="instructions"
+              name="instructions"
+              placeholder="Pay the admission fee using one of the accounts below and send the screenshot on WhatsApp."
+              defaultValue={settings.instructions}
+              rows={3}
+              maxLength={2000}
+              className="w-full rounded-md border border-input bg-background p-3 text-sm"
+            />
+          </div>
+
+          <div className="space-y-3">
+            <div className="flex items-center justify-between">
               <div>
-                <Label htmlFor={`payment:${c.id}`}>
-                  Required admission payment
-                </Label>
-                <Input
-                  id={`payment:${c.id}`}
-                  name={`payment:${c.id}`}
-                  type="number"
-                  min="0"
-                  step="0.01"
-                  defaultValue={c.admissionPayment ?? ""}
-                />
+                <Label>Official payment methods *</Label>
+                <p className="text-xs text-muted-foreground">
+                  Students see these accounts after submitting their admission form.
+                </p>
               </div>
+              <Button type="button" variant="outline" size="sm" onClick={addMethod}>
+                <Plus className="mr-1 h-4 w-4" /> Add method
+              </Button>
             </div>
-          ))}
-        </div>
-      </ActionForm>
-    </section>
+            <input type="hidden" name="methods" value={serializedMethods} />
+            <div className="space-y-3">
+              {methods.map((m, idx) => (
+                <div key={idx} className="grid gap-3 rounded-md border border-border p-3 sm:grid-cols-12">
+                  <div className="space-y-1 sm:col-span-4">
+                    <Label className="text-xs">Account / Bank name</Label>
+                    <Input
+                      value={m.name}
+                      onChange={(e) => updateMethod(idx, { name: e.target.value })}
+                      placeholder="e.g. Meezan Bank"
+                      required
+                    />
+                  </div>
+                  <div className="space-y-1 sm:col-span-3">
+                    <Label className="text-xs">Type</Label>
+                    <select
+                      value={m.method}
+                      onChange={(e) => updateMethod(idx, { method: e.target.value })}
+                      className="h-10 w-full rounded-md border border-input bg-background px-2 text-sm"
+                    >
+                      {PAYMENT_TYPES.map((t) => (
+                        <option key={t.value} value={t.value}>{t.label}</option>
+                      ))}
+                    </select>
+                  </div>
+                  <div className="space-y-1 sm:col-span-4">
+                    <Label className="text-xs">Account title &amp; number / IBAN</Label>
+                    <Input
+                      value={m.account}
+                      onChange={(e) => updateMethod(idx, { account: e.target.value })}
+                      placeholder="iSkillSpot — 0300-1234567"
+                      required
+                    />
+                  </div>
+                  <div className="flex items-end sm:col-span-1">
+                    {methods.length > 1 && (
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon"
+                        aria-label="Remove payment method"
+                        onClick={() => removeMethod(idx)}
+                      >
+                        <Trash2 className="h-4 w-4 text-destructive" />
+                      </Button>
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div className="space-y-3 pt-2">
+            <h3 className="text-sm font-semibold">Courses accepting admissions</h3>
+            {courses.map((c) => (
+              <div
+                key={c.id}
+                className="grid items-center gap-3 rounded-md border border-border p-3 sm:grid-cols-2"
+              >
+                <div className="space-y-1">
+                  <label className="flex items-center gap-2 text-sm font-medium">
+                    <input
+                      type="checkbox"
+                      name={`open:${c.id}`}
+                      defaultChecked={c.admissionsOpen}
+                      className="h-4 w-4"
+                    />
+                    {c.title}
+                  </label>
+                  <p className="pl-6 text-xs text-muted-foreground">
+                    {c.defaultFee != null ? (
+                      <>Course fee: {c.defaultFee.toLocaleString()}</>
+                    ) : (
+                      <>
+                        Course fee not set —{" "}
+                        <Link href={`/admin/courses/${c.id}/edit`} className="text-primary underline">
+                          Set fee
+                        </Link>
+                      </>
+                    )}
+                  </p>
+                </div>
+                <div>
+                  <Label htmlFor={`payment:${c.id}`} className="text-xs">
+                    Required admission payment
+                  </Label>
+                  <Input
+                    id={`payment:${c.id}`}
+                    name={`payment:${c.id}`}
+                    type="number"
+                    min="0"
+                    step="1"
+                    placeholder="5000"
+                    defaultValue={c.admissionPayment ?? ""}
+                  />
+                </div>
+              </div>
+            ))}
+          </div>
+        </ActionForm>
+      </CardContent>
+    </Card>
   );
 }

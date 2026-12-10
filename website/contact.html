@@ -15,14 +15,14 @@
 
 <nav>
   <div class="wrap nav-inner">
-    <a href="index.html" class="nav-logo"><img src="assets/logo.png" alt="iSkillSpot"></a>
+    <a href="index.html" class="nav-logo"><img src="assets/brand/logo.png" alt="iSkillSpot"></a>
     <button class="menu-btn" aria-label="Open menu" onclick="document.querySelector('.nav-links').classList.toggle('open')">☰</button>
     <div class="nav-links">
       <a href="courses.html">Our Courses</a>
       <a href="index.html#how">How it works</a>
       <a href="why-us.html">Why us</a>
       <a href="stories.html">Our Stories</a>
-      <a href="profile.html">Profile</a>
+      <a href="about.html">About</a>
       <a href="contact.html" class="active">Contact</a>
       <a href="enroll.html" class="btn btn-gold">Enroll now</a>
     </div>
@@ -115,23 +115,12 @@
 
 <footer>
   <div class="wrap">
-    <img src="assets/logo.png" alt="iSkillSpot">
+    <img src="assets/brand/logo.png" alt="iSkillSpot">
     <div>© 2026 iSkillSpot, Shujabad — Seekho • Kamao • Aagay Barho</div>
   </div>
 </footer>
 
 <script src="js/main.js"></script>
-<script>
-  document.getElementById('ctForm').addEventListener('submit', function (e) {
-    e.preventDefault();
-    var name = document.getElementById('ctName').value.trim();
-    var phone = document.getElementById('ctPhone').value.trim();
-    var course = document.getElementById('ctCourse').value;
-    var msg = document.getElementById('ctMsg').value.trim();
-    var text = 'Assalam-o-Alaikum, I am ' + name + '.\nInterested in: ' + course + '\n' + msg;
-    if (phone) text += '\nMy number: ' + phone;
-    window.open('https://wa.me/923196986032?text=' + encodeURIComponent(text), '_blank');
-  });
-</script>
+<script src="js/contact.js"></script>
 </body>
 </html>

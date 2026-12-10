@@ -104,6 +104,7 @@ export function whatsAppLink(raw: string | null | undefined): string | null {
   if (!raw) return null;
   let digits = raw.replace(/\D/g, "");
   if (digits.startsWith("00")) digits = digits.slice(2);
+  if (/^03\d{9}$/.test(digits)) digits = `92${digits.slice(1)}`;
   if (digits.length < 7 || digits.length > 15) return null;
   return `https://wa.me/${digits}`;
 }

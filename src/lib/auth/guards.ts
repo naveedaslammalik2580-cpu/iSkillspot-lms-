@@ -1,9 +1,7 @@
 import { redirect } from "next/navigation";
-import { cache } from "react";
 import type { Role } from "@prisma/client";
-import { getSession, type SessionPayload } from "./session";
+import { getSession, getSessionRecord, type SessionPayload } from "./session";
 import { can, isStaff, type Permission } from "./permissions";
-import { db } from "@/lib/db";
 
 /**
  * Server-only authorization guards. These are the single source of truth for
@@ -59,23 +57,16 @@ export async function requirePermission(
 }
 
 /**
- * Per-request memoised Student lookup: the student layout AND the page
- * below it both call requireStudentSelf() in the same request, which used
- * to fetch the identical Student row twice per navigation.
- */
-const getStudentByUserId = cache(async (userId: string) =>
-  db.student.findUnique({ where: { userId } }),
-);
-
-/**
- * Resolve the Student row that belongs to the current session, or null.
- * Students may only ever read their OWN student record.
+ * Resolve the Student row that belongs to the current session.
+ * Uses the per-request cached getSessionRecord() so the layout and page
+ * share a single User + Student query instead of issuing a second round-trip.
  */
 export async function requireStudentSelf(options: { allowAdmission?: boolean } = {}) {
-  const session = await requireSession(options);
-  if (session.role !== "STUDENT") redirect("/forbidden");
-  const student = await getStudentByUserId(session.userId);
-  if (!student) redirect("/forbidden");
+  const record = await getSessionRecord();
+  if (!record) redirect("/login");
+  const { session, student } = record;
+  if (session.role === "STUDENT" && session.admissionRequired && !options.allowAdmission) redirect("/admission");
+  if (session.role !== "STUDENT" || !student) redirect("/forbidden");
   return { session, student };
 }
 

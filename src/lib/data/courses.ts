@@ -100,6 +100,7 @@ export interface CourseDetail {
   outcome: string | null;
   audience: string | null;
   sortOrder: number;
+  defaultFee: number | null;
   level: CourseLevel;
   status: PublishStatus;
   batches: CourseBatchRow[];
@@ -130,6 +131,7 @@ export async function getCourseById(id: string): Promise<CourseDetail | null> {
     outcome: course.outcome,
     audience: course.audience,
     sortOrder: course.sortOrder,
+    defaultFee: course.defaultFee,
     level: course.level,
     status: course.status,
     batches: course.batches.map((b) => ({

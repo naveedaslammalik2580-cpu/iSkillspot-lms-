@@ -1,18 +1,12 @@
 /**
- * Content-Security-Policy in REPORT-ONLY mode (Mission 2). The policy is
- * derived from what the app actually loads: same-origin scripts/styles
- * (Next.js streams inline RSC payloads, hence 'unsafe-inline' for now),
- * images/media from the Supabase storage project, lesson embeds only from
- * the two allowlisted video hosts the embed component itself permits
- * (youtube-nocookie, player.vimeo.com), and the same-origin service
- * worker. Report-only means browsers log violations instead of blocking,
- * so nothing can break while the policy is validated. There is currently
- * NO violation-reporting endpoint (no report-uri/report-to): violations
- * are visible only in each visitor's browser console. Before switching
- * this to the enforcing `Content-Security-Policy` header, add a
- * reporting endpoint and review collected violations.
+ * Enforcing Content-Security-Policy derived from what the app actually loads:
+ * same-origin scripts/styles (Next.js streams inline RSC payloads, hence
+ * 'unsafe-inline' for now), images/media from the Supabase storage project,
+ * lesson embeds only from the two allowlisted video hosts the embed component
+ * itself permits (youtube-nocookie, player.vimeo.com), and the same-origin
+ * service worker.
  */
-const contentSecurityPolicyReportOnly = [
+const contentSecurityPolicy = [
   "default-src 'self'",
   "script-src 'self' 'unsafe-inline'",
   "style-src 'self' 'unsafe-inline'",
@@ -66,8 +60,8 @@ const nextConfig = {
             value: "max-age=63072000; includeSubDomains",
           },
           {
-            key: "Content-Security-Policy-Report-Only",
-            value: contentSecurityPolicyReportOnly,
+            key: "Content-Security-Policy",
+            value: contentSecurityPolicy,
           },
         ],
       },

@@ -163,27 +163,57 @@ export interface SupportInboxItem {
   lastMessagePreview: string | null;
 }
 
-export async function getSupportInbox(status?: SupportTicketStatus): Promise<SupportInboxItem[]> {
+const SUPPORT_PAGE_SIZE = 30;
+
+export async function getSupportInbox(
+  status?: SupportTicketStatus,
+  options?: { q?: string; page?: number }
+): Promise<{ items: SupportInboxItem[]; total: number; page: number; pageSize: number }> {
+  const q = options?.q?.trim().slice(0, 120) || "";
+  const where: Prisma.SupportTicketWhereInput = {
+    ...(status ? { status } : {}),
+    ...(q
+      ? {
+          OR: [
+            { subject: { contains: q, mode: "insensitive" } },
+            { student: { fullName: { contains: q, mode: "insensitive" } } },
+            { student: { studentId: { contains: q, mode: "insensitive" } } },
+          ],
+        }
+      : {}),
+  };
+
+  const total = await db.supportTicket.count({ where });
+  const totalPages = Math.max(1, Math.ceil(total / SUPPORT_PAGE_SIZE));
+  const page = Math.min(Math.max(1, Math.floor(options?.page || 1)), totalPages);
+
   const rows = await db.supportTicket.findMany({
-    where: status ? { status } : undefined,
+    where,
     orderBy: { lastMessageAt: "desc" },
+    skip: (page - 1) * SUPPORT_PAGE_SIZE,
+    take: SUPPORT_PAGE_SIZE,
     include: {
       student: { select: { fullName: true, studentId: true } },
       _count: { select: { messages: true } },
       messages: { orderBy: { createdAt: "desc" }, take: 1, select: { body: true } },
     },
   });
-  return rows.map((t) => ({
-    id: t.id,
-    subject: t.subject,
-    category: t.category,
-    status: t.status,
-    lastMessageAt: t.lastMessageAt,
-    studentName: t.student.fullName,
-    studentCode: t.student.studentId,
-    messageCount: t._count.messages,
-    lastMessagePreview: t.messages[0]?.body ?? null,
-  }));
+  return {
+    items: rows.map((t) => ({
+      id: t.id,
+      subject: t.subject,
+      category: t.category,
+      status: t.status,
+      lastMessageAt: t.lastMessageAt,
+      studentName: t.student.fullName,
+      studentCode: t.student.studentId,
+      messageCount: t._count.messages,
+      lastMessagePreview: t.messages[0]?.body ?? null,
+    })),
+    total,
+    page,
+    pageSize: SUPPORT_PAGE_SIZE,
+  };
 }
 
 export async function getSupportStatusCounts(): Promise<{ ALL: number; OPEN: number; ANSWERED: number; CLOSED: number }> {

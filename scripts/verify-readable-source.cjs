@@ -60,7 +60,7 @@ for (const file of files) {
   count++;
 }
 const manifest = JSON.parse(
-  fs.readFileSync("docs/deployment/migration-checksums.json", "utf8"),
+  fs.readFileSync("prisma/migration-checksums.json", "utf8"),
 );
 for (const [name, expected] of Object.entries(manifest)) {
   const bytes = fs.readFileSync(
