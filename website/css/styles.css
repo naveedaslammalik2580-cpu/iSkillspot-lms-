@@ -57,9 +57,9 @@ header{min-height:auto;display:flex;align-items:center;position:relative;
 /* Hero — split layout: content left, photo right */
 .hero-split{display:grid;grid-template-columns:.96fr 1.04fr;gap:44px;align-items:start;text-align:left}
 .hero-media{position:relative}
-.hero-photo-frame{position:relative;aspect-ratio:2.43 / 1}
-.hero-photo-frame::before{content:"";position:absolute;inset:0;transform:translate(18px,-18px);
-  border:1.5px solid rgba(255,191,59,.35);border-radius:20px}
+.hero-photo-frame{position:relative;aspect-ratio:2 / 1;overflow:hidden;border-radius:20px}
+.hero-photo-frame::before{content:"";position:absolute;inset:0;z-index:2;
+  border:1.5px solid rgba(255,191,59,.35);border-radius:inherit;pointer-events:none}
 .hero-media .hero-photo{position:absolute;inset:0;z-index:1;width:100%;height:100%;display:block;object-fit:cover;object-position:center}
 .hero-media-badges{margin-top:22px;text-align:center;position:relative;z-index:1}
 .hero-media-badges .hero-badge{margin-bottom:0}
@@ -72,7 +72,7 @@ header{min-height:auto;display:flex;align-items:center;position:relative;
 .hero-split .hero-photo{margin-top:0;box-shadow:0 30px 80px rgba(0,0,0,.5),0 0 90px rgba(255,191,59,.10);filter:brightness(1.09) contrast(1.05)}
 .home-header .wrap.hero{padding-top:146px}
 @media (max-width:900px){
-  .hero-photo-frame{aspect-ratio:2.43 / 1}
+  .hero-photo-frame{aspect-ratio:2 / 1}
   .hero-split{grid-template-columns:1fr;text-align:center;gap:38px}
   .hero-split .hero-sub{margin:26px auto 8px}
   .hero-split .hero-ctas{justify-content:center}
