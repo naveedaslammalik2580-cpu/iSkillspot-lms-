@@ -220,7 +220,7 @@ footer .wrap>div::before{content:"iSkillSpot";display:block;color:var(--ink);fon
 .w-door h3{font-family:var(--display);color:var(--gold);font-size:1.15rem;margin-bottom:8px}
 .w-door p{color:var(--soft);font-size:.95rem}
 .p-faces{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;max-width:1120px;margin:22px auto 0}
-.p-face{flex:0 0 calc((100% - 80px)/9);aspect-ratio:1.117;background-image:url(../assets/profile/students.jpg);background-size:600% 900%;border-radius:14px;border:1px solid rgba(255,255,255,.09)}
+.p-face{flex:0 0 calc((100% - 80px)/9);aspect-ratio:1.117;background-image:url(../assets/images/students.jpg);background-size:600% 900%;border-radius:14px;border:1px solid rgba(255,255,255,.09)}
 @media (max-width:560px){.p-face{flex-basis:calc((100% - 40px)/5)}}
 .p-females{margin-top:22px;background:var(--gold-dim);border:1px solid var(--gold-soft);border-radius:18px;padding:26px;text-align:center}
 .p-females h3{font-family:var(--display);color:var(--gold);margin-bottom:6px}
