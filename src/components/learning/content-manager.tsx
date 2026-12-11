@@ -18,6 +18,7 @@ import {
   deleteResource,
 } from "@/lib/actions/course-content";
 import type { CourseContent } from "@/lib/data/learning";
+import { isPrivateVideoFileName } from "@/lib/video-stream/file-name";
 
 type RunResult = { ok: boolean; error?: string };
 
@@ -117,6 +118,9 @@ function LessonForm({
   onDone?: () => void;
 }) {
   const { run, isPending, error } = useRunner();
+  const hasUnsupportedVideo = Boolean(
+    lesson?.videoFileName && !isPrivateVideoFileName(lesson.videoFileName)
+  );
   function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const fd = new FormData(e.currentTarget);
@@ -124,7 +128,7 @@ function LessonForm({
       title: String(fd.get("title") ?? ""),
       description: String(fd.get("description") ?? "") || undefined,
       content: String(fd.get("content") ?? "") || undefined,
-      videoUrl: String(fd.get("videoUrl") ?? "") || undefined,
+      videoFileName: String(fd.get("videoFileName") ?? "").trim() || undefined,
       duration: String(fd.get("duration") ?? "") || undefined,
       order: Number(fd.get("order") ?? 0),
       isPublished: fd.get("isPublished") === "on",
@@ -152,13 +156,28 @@ function LessonForm({
         <textarea name="content" rows={6} className={areaCls} defaultValue={lesson?.content ?? ""} />
       </Field>
       <div className="grid gap-3 sm:grid-cols-2">
-        <Field label="Video URL — YouTube, Vimeo or direct file (optional)">
-          <Input name="videoUrl" type="url" placeholder="https://…" defaultValue={lesson?.videoUrl ?? ""} />
+        <Field label="Private MP4 filename (optional)">
+          <Input
+            name="videoFileName"
+            type="text"
+            maxLength={184}
+            autoComplete="off"
+            placeholder="lesson-01.mp4"
+            defaultValue={
+              isPrivateVideoFileName(lesson?.videoFileName) ? lesson.videoFileName : ""
+            }
+          />
         </Field>
         <Field label="Duration label (optional)">
           <Input name="duration" placeholder="e.g. 12 min" defaultValue={lesson?.duration ?? ""} />
         </Field>
       </div>
+      {hasUnsupportedVideo ? (
+        <p role="status" className="text-sm text-amber-700 dark:text-amber-300">
+          This lesson has an old video URL. Upload the MP4 to your private Hostinger folder and enter
+          its filename above. Saving without a filename removes the old URL.
+        </p>
+      ) : null}
       <label className="flex items-center gap-2 text-sm">
         <input type="checkbox" name="isPublished" defaultChecked={lesson?.isPublished ?? false} className="h-4 w-4" />
         Published (visible to enrolled students)

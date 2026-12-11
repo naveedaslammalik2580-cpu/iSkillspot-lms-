@@ -8,6 +8,8 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { VideoEmbed } from "@/components/learning/video-embed";
 import { MarkCompleteButton } from "@/components/learning/mark-complete-button";
+import { isPrivateVideoFileName } from "@/lib/video-stream/file-name";
+import { createVideoStreamUrl } from "@/lib/video-stream/token";
 
 export default async function StudentLessonPage({
   params,
@@ -22,6 +24,17 @@ export default async function StudentLessonPage({
   if (!detail || detail.course.id !== courseId) notFound();
 
   const { lesson, course, module } = detail;
+  let videoSrc: string | null = null;
+  if (isPrivateVideoFileName(lesson.videoFileName)) {
+    videoSrc = await createVideoStreamUrl({
+      fileName: lesson.videoFileName,
+      lessonId: lesson.id,
+      studentId: student.id,
+    });
+  }
+  const hasUnmigratedVideo = Boolean(
+    lesson.videoFileName && !isPrivateVideoFileName(lesson.videoFileName)
+  );
 
   return (
     <>
@@ -40,7 +53,12 @@ export default async function StudentLessonPage({
       />
 
       <div className="space-y-6">
-        {lesson.videoUrl ? <VideoEmbed videoUrl={lesson.videoUrl} title={lesson.title} /> : null}
+        {videoSrc ? <VideoEmbed src={videoSrc} title={lesson.title} /> : null}
+        {hasUnmigratedVideo ? (
+          <p role="status" className="rounded-md border border-amber-500/40 bg-amber-500/10 p-4 text-sm">
+            This lesson video is not configured for private playback yet. Please contact your instructor.
+          </p>
+        ) : null}
 
         <Card>
           <CardContent className="space-y-4 pt-6">
@@ -52,7 +70,7 @@ export default async function StudentLessonPage({
               // rendered as text (never as HTML), so stored markup cannot
               // execute — line breaks are preserved via whitespace-pre-wrap.
               <div className="whitespace-pre-wrap leading-relaxed text-foreground/90">{lesson.content}</div>
-            ) : !lesson.description && !lesson.videoUrl ? (
+            ) : !lesson.description && !lesson.videoFileName ? (
               <p className="text-muted-foreground">
                 This lesson has no written content yet. Please check the resources below or contact the admin team.
               </p>

@@ -22,7 +22,7 @@ import {
   getStudentCourses,
   getStudentLesson,
 } from "@/lib/data/learning";
-import { parseVideoUrl } from "@/components/learning/video-embed";
+import { isPrivateVideoFileName } from "@/lib/video-stream/file-name";
 import { notifyUsers } from "@/lib/notifications";
 
 const userIds: string[] = [];
@@ -104,15 +104,14 @@ describe("pure helpers", () => {
     assert.equal(classifyResourceUrl("https://exa mple.com"), "invalid");
   });
 
-  it("parseVideoUrl only embeds trusted providers or direct files", () => {
-    assert.equal(parseVideoUrl("https://www.youtube.com/watch?v=dQw4w9WgXcQ")?.kind, "youtube");
-    assert.equal(parseVideoUrl("https://youtu.be/dQw4w9WgXcQ")?.kind, "youtube");
-    assert.equal(parseVideoUrl("https://vimeo.com/123456789")?.kind, "vimeo");
-    assert.equal(parseVideoUrl("https://cdn.example.com/lesson.mp4")?.kind, "file");
-    assert.equal(parseVideoUrl("https://example.com/some-page")?.kind, "link");
-    assert.equal(parseVideoUrl("javascript:alert(1)"), null);
-    assert.equal(parseVideoUrl("not a url"), null);
-    assert.equal(parseVideoUrl(null), null);
+  it("accepts only safe private MP4 filenames for lesson videos", () => {
+    assert.equal(isPrivateVideoFileName("lesson-01.mp4"), true);
+    assert.equal(isPrivateVideoFileName("Etsy_Module.2.MP4"), true);
+    assert.equal(isPrivateVideoFileName("../lesson-01.mp4"), false);
+    assert.equal(isPrivateVideoFileName("folder/lesson-01.mp4"), false);
+    assert.equal(isPrivateVideoFileName("https://cdn.example.com/lesson.mp4"), false);
+    assert.equal(isPrivateVideoFileName("lesson.webm"), false);
+    assert.equal(isPrivateVideoFileName(null), false);
   });
 });
 

@@ -7,6 +7,7 @@ import { requirePermission } from "@/lib/auth/guards";
 import { logAction } from "@/lib/audit";
 import { classifyResourceUrl } from "@/lib/data/learning";
 import { notifyUsers } from "@/lib/notifications";
+import { isPrivateVideoFileName } from "@/lib/video-stream/file-name";
 
 /**
  * Module / lesson / resource management.
@@ -165,11 +166,15 @@ const lessonSchema = z.object({
   title: z.string().min(2, "Title is required").max(200),
   description: z.string().max(5000).optional(),
   content: z.string().max(50000).optional(),
-  videoUrl: z
+  videoFileName: z
     .string()
-    .max(2000)
+    .trim()
+    .max(184)
     .optional()
-    .refine((v) => !v || classifyResourceUrl(v) === "external", "Video URL must be a valid http(s) URL"),
+    .refine(
+      (value) => !value || isPrivateVideoFileName(value),
+      "Enter a simple MP4 filename, for example lesson-01.mp4. Do not include a path or URL."
+    ),
   duration: z.string().max(50).optional(),
   order: z.coerce.number().int().min(0).max(999).default(0),
   isPublished: z.boolean().default(false),
@@ -189,7 +194,7 @@ export async function createLesson(moduleId: string, input: z.infer<typeof lesso
       title: d.title,
       description: d.description || null,
       content: d.content || null,
-      videoUrl: d.videoUrl || null,
+      videoFileName: d.videoFileName || null,
       duration: d.duration || null,
       order: d.order,
       isPublished: d.isPublished,
@@ -218,7 +223,7 @@ export async function updateLesson(lessonId: string, input: z.infer<typeof lesso
       title: d.title,
       description: d.description || null,
       content: d.content || null,
-      videoUrl: d.videoUrl || null,
+      videoFileName: d.videoFileName || null,
       duration: d.duration || null,
       order: d.order,
       isPublished: d.isPublished,

@@ -1,4 +1,5 @@
 import { db } from "@/lib/db";
+import { isPrivateVideoFileName } from "@/lib/video-stream/file-name";
 
 /**
  * Learning data layer: student course/lesson views, the admin content
@@ -221,7 +222,7 @@ export async function getStudentCourse(studentId: string, courseId: string): Pro
         where: { isPublished: true },
         orderBy: [{ order: "asc" }, { createdAt: "asc" }],
         select: {
-          id: true, title: true, description: true, duration: true, order: true, videoUrl: true,
+          id: true, title: true, description: true, duration: true, order: true, videoFileName: true,
           _count: { select: { resources: true } },
         },
       },
@@ -259,7 +260,7 @@ export async function getStudentCourse(studentId: string, courseId: string): Pro
         duration: l.duration,
         order: l.order,
         completed: done.has(l.id),
-        hasVideo: Boolean(l.videoUrl),
+        hasVideo: isPrivateVideoFileName(l.videoFileName),
         resourceCount: l._count.resources,
       })),
     })),
@@ -272,7 +273,7 @@ export interface StudentLessonDetail {
     title: string;
     description: string | null;
     content: string | null;
-    videoUrl: string | null;
+    videoFileName: string | null;
     duration: string | null;
   };
   module: { id: string; title: string };
@@ -323,7 +324,7 @@ export async function getStudentLesson(studentId: string, lessonId: string): Pro
       title: lesson.title,
       description: lesson.description,
       content: lesson.content,
-      videoUrl: lesson.videoUrl,
+      videoFileName: lesson.videoFileName,
       duration: lesson.duration,
     },
     module: { id: lesson.module.id, title: lesson.module.title },
@@ -356,7 +357,7 @@ export interface CourseContent {
       title: string;
       description: string | null;
       content: string | null;
-      videoUrl: string | null;
+      videoFileName: string | null;
       duration: string | null;
       order: number;
       isPublished: boolean;
@@ -403,7 +404,7 @@ export async function getCourseContent(courseId: string): Promise<CourseContent 
         title: l.title,
         description: l.description,
         content: l.content,
-        videoUrl: l.videoUrl,
+        videoFileName: l.videoFileName,
         duration: l.duration,
         order: l.order,
         isPublished: l.isPublished,

@@ -161,7 +161,7 @@ model Lesson {
   title       String
   description String?
   content     String?
-  videoUrl    String?
+  videoFileName String?         @map("videoUrl")
   thumbnail   String?
   duration    String?
   order       Int              @default(0)

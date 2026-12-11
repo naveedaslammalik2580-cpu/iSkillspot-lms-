@@ -2,9 +2,8 @@
  * Enforcing Content-Security-Policy derived from what the app actually loads:
  * same-origin scripts/styles (Next.js streams inline RSC payloads, hence
  * 'unsafe-inline' for now), images/media from the Supabase storage project,
- * lesson embeds only from the two allowlisted video hosts the embed component
- * itself permits (youtube-nocookie, player.vimeo.com), and the same-origin
- * service worker.
+ * lesson media from the same origin or the configured Supabase project, and
+ * the same-origin service worker.
  */
 const contentSecurityPolicy = [
   "default-src 'self'",
@@ -12,7 +11,6 @@ const contentSecurityPolicy = [
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob: https://*.supabase.co",
   "media-src 'self' blob: https://*.supabase.co",
-  "frame-src https://www.youtube-nocookie.com https://player.vimeo.com",
   "connect-src 'self' https://*.supabase.co",
   "worker-src 'self'",
   "manifest-src 'self'",
