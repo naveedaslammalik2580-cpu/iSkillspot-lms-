@@ -313,3 +313,10 @@ footer .wrap>div::before{content:"iSkillSpot";display:block;color:var(--ink);fon
   .video-grid{grid-template-columns:1fr;max-width:480px;margin-left:auto;margin-right:auto}
   .lb-close{top:12px;right:12px}
 }
+
+/* Homepage closing CTA */
+.cta-band{background:linear-gradient(160deg,var(--navy-glow),var(--navy-card) 55%,var(--navy));border:1px solid rgba(255,191,59,.35);border-radius:24px;padding:56px 32px;text-align:center;box-shadow:0 30px 80px rgba(0,0,0,.45),0 0 90px rgba(255,191,59,.08)}
+.cta-band .sec-lead{margin-left:auto;margin-right:auto}
+.cta-actions{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-top:28px}
+.cta-actions .btn{padding:14px 34px;font-size:1rem}
+.cta-note{margin-top:22px;color:var(--muted);font-size:.92rem}
